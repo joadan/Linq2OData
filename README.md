@@ -79,7 +79,7 @@ var client = new MyODataClient(httpClient);
 var products = await client
     .Query<Product>()
     .Filter(p => p.Price > 100 && p.InStock)
-    .Order(p => p.Name)
+    .OrderBy(p => p.Name)
     .Top(20)
     .ExecuteAsync();
 
@@ -234,16 +234,15 @@ var input = new ProductInput
     Name = "New Product", 
     Price = 99.99m 
 };
-var created = await client
+Product created = await client
     .Create<Product>()
-    .WithInput(input)
-    .ExecuteAsync();
+    .ExecuteAsync(input);
 
-// Update
-await client
+// Update: only the properties you set on the input are sent
+var changes = new ProductInput { Price = 79.99m };
+bool updated = await client
     .Update<Product>(p => p.ID = 123)
-    .WithInput(input)
-    .ExecuteAsync();
+    .ExecuteAsync(changes);
 
 // Delete
 await client
@@ -273,11 +272,12 @@ All handled transparently by the library.
 
 For detailed documentation and examples:
 
-- **[Project Website](https://joadan.github.io/Linq2OData/)** - Interactive examples
-- **[Projection Support](docs/ProjectionSupport.md)** - Complete guide to using Select projections
-- **[OData Version Support](docs/ODataVersionSupport.md)** - Version-specific features
-- **[API Naming Convention](docs/NamingConvention.md)** - Design philosophy
-- **[More Examples](docs/)** - Expand, OrderBy, and advanced scenarios
+- **[Project Website](https://joadan.github.io/Linq2OData/)** - Guides and the web client generator
+- **[Getting Started](https://joadan.github.io/Linq2OData/getting-started)** - Install, generate a client, run a first query
+- **[Querying](https://joadan.github.io/Linq2OData/querying)** - Filter, expand, order, paging and counts
+- **[Projections](https://joadan.github.io/Linq2OData/projections)** - Complete guide to using Select projections
+- **[Create, Update & Delete](https://joadan.github.io/Linq2OData/crud)** - Writes with generated input types
+- **[OData Versions](https://joadan.github.io/Linq2OData/odata-versions)** - Version-specific features
 
 ## 🛠️ Advanced Usage
 
@@ -293,12 +293,14 @@ public class Product : IODataEntitySet
     public int ID { get; set; }
     public string Name { get; set; }
     public decimal Price { get; set; }
-    public string __Key => $"ID={ID}";
+    public string _Key => $"ID={ID}";
 }
 
-// Use ODataClient directly
-var client = new ODataClient(httpClient, ODataVersion.V4);
-var result = await client.QueryEntitySetAsync<Product>(...);
+// Use ODataClient with the query builders directly
+var odataClient = new ODataClient(httpClient, ODataVersion.V4);
+var products = await new QueryBuilder<Product>(odataClient)
+    .Filter(p => p.Price > 100)
+    .ExecuteAsync();
 ```
 
 ### Custom JSON Serialization

@@ -1,0 +1,9 @@
+<div class="l2o-callout l2o-callout-@(Warning ? "warning" : "info")">
+    <L2Icon Svg="@(Warning ? Ico.Alert_triangle : Ico.Info_circle)" />
+    <div>@ChildContent</div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Warning { get; set; }
+}

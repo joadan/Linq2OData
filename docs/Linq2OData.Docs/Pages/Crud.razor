@@ -1,0 +1,75 @@
+@page "/crud"
+
+<PageTitle>Create, update &amp; delete · Linq2OData</PageTitle>
+
+<article class="l2o-doc">
+    <div class="l2o-eyebrow">Guides</div>
+    <h1>Create, update &amp; delete</h1>
+    <p class="l2o-lead">
+        Writes use the generated <code>…Input</code> classes. Keys are set with a lambda on the entity type,
+        so there's no key string to build by hand.
+    </p>
+
+    <h2>Reading a single entity</h2>
+    <p><code>Get()</code> addresses one entity by key. You can expand and project it like a query.</p>
+    <CodeBlock Code="@get" />
+    <div class="l2o-url"><span>GET</span>Products(ID=123)?$expand=Category</div>
+    <p>Composite keys are just more assignments: <code>.Get&lt;OrderLine&gt;(l =&gt; { l.OrderID = 1; l.LineNo = 2; })</code>.</p>
+
+    <h2>Create</h2>
+    <p>Fill in an input object and pass it to <code>ExecuteAsync</code>. The created entity is returned.</p>
+    <CodeBlock Code="@create" />
+
+    <h2>Update</h2>
+    <p>
+        Input classes track which properties you set, and only those are sent. That makes partial updates the default:
+        properties you don't touch stay as they are on the server.
+    </p>
+    <CodeBlock Code="@update" />
+
+    <h2>Delete</h2>
+    <CodeBlock Code="@delete" />
+
+    <Callout>
+        Every builder also has <code>ExecuteResponseAsync()</code>, which returns an <code>ODataResponse</code> with the
+        HTTP status code and response headers alongside the data.
+    </Callout>
+
+    <DocPager Current="crud" />
+</article>
+
+@code {
+    private const string get = """
+        var product = await client
+            .Get<Product>(p => p.ID = 123)
+            .Expand(p => p.Category)
+            .ExecuteAsync();
+        """;
+
+    private const string create = """
+        var input = new ProductInput
+        {
+            Name = "New Product",
+            Price = 99.99m
+        };
+
+        Product created = await client
+            .Create<Product>()
+            .ExecuteAsync(input);
+        """;
+
+    private const string update = """
+        // Only Price is sent; every other property is left alone.
+        var changes = new ProductInput { Price = 79.99m };
+
+        bool ok = await client
+            .Update<Product>(p => p.ID = 123)
+            .ExecuteAsync(changes);
+        """;
+
+    private const string delete = """
+        bool deleted = await client
+            .Delete<Product>(p => p.ID = 123)
+            .ExecuteAsync();
+        """;
+}

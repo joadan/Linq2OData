@@ -1,0 +1,90 @@
+@page "/projections"
+
+<PageTitle>Projections · Linq2OData</PageTitle>
+
+<article class="l2o-doc">
+    <div class="l2o-eyebrow">Guides</div>
+    <h1>Projections</h1>
+    <p class="l2o-lead">
+        Use <code>.Select()</code> to fetch only the fields you need. Linq2OData reads your projection and builds the
+        matching <code>$select</code> and <code>$expand</code>, so the server sends less and you get exactly the shape you asked for.
+    </p>
+
+    <h2>Selecting fields</h2>
+    <p>
+        On a query, <code>.Select()</code> receives the <em>whole result list</em>, so you write a regular LINQ
+        <code>Select</code> inside it.
+    </p>
+    <CodeBlock Code="@basic" />
+    <div class="l2o-url"><span>GET</span>Products?$select=Name,Price</div>
+
+    <h2>Including related data</h2>
+    <p>Reach into navigation properties and the needed <code>$expand</code> is added, with its own <code>$select</code> on v4.</p>
+    <CodeBlock Code="@nested" />
+    <div class="l2o-url"><span>v4</span>$select=Name,Price&amp;$expand=Category($select=Name)</div>
+
+    <h2>Single entities</h2>
+    <p>On <code>Get()</code> there's only one entity, so <code>.Select()</code> takes it directly.</p>
+    <CodeBlock Code="@single" />
+    <div class="l2o-url"><span>GET</span>Persons(ID=5)?$select=Name,Email</div>
+
+    <Callout>
+        <strong>Query vs. Get:</strong> <code>Query()</code> uses <code>.Select(list =&gt; list.Select(p =&gt; …))</code>,
+        <code>Get()</code> uses <code>.Select(p =&gt; …)</code>.
+    </Callout>
+
+    <h2>Projecting to your own types</h2>
+    <p>Project straight into a DTO. Any computed values are worked out after the data arrives.</p>
+    <CodeBlock Title="ProductDto.cs" Code="@dto" />
+
+    <Callout Warning>
+        <strong>What runs where.</strong> Only <code>$select</code> and <code>$expand</code> are sent to the server.
+        Anything else inside <code>.Select()</code> (arithmetic, method calls, <code>Where</code> or <code>OrderBy</code>
+        on the list) runs in memory on the client. Put filtering and ordering in <code>.Filter()</code> and
+        <code>.OrderBy()</code> so the server does it.
+    </Callout>
+
+    <DocPager Current="projections" />
+</article>
+
+@code {
+    private const string basic = """
+        var products = await client
+            .Query<Product>()
+            .Select(list => list.Select(p => new { p.Name, p.Price }))
+            .ExecuteAsync();
+        """;
+
+    private const string nested = """
+        var products = await client
+            .Query<Product>()
+            .Select(list => list.Select(p => new
+            {
+                p.Name,
+                p.Price,
+                CategoryName = p.Category.Name
+            }))
+            .ExecuteAsync();
+        """;
+
+    private const string single = """
+        var person = await client
+            .Get<Person>(p => p.ID = 5)
+            .Select(p => new { p.Name, p.Email })
+            .ExecuteAsync();
+        """;
+
+    private const string dto = """
+        public record ProductDto(string Name, decimal Price, string CategoryName, decimal SalePrice);
+
+        var products = await client
+            .Query<Product>()
+            .Filter(p => p.Price > 100)                 // server
+            .Select(list => list.Select(p => new ProductDto(
+                p.Name,                                 // server: $select
+                p.Price,                                // server: $select
+                p.Category.Name,                        // server: $expand
+                p.Price * 0.9m)))                       // client: computed
+            .ExecuteAsync();
+        """;
+}

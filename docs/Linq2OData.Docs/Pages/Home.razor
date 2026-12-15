@@ -1,7 +1,163 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Linq2OData – type-safe LINQ for OData</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="l2o-hero">
+    <div class="l2o-hero-inner">
+        <div>
+            <div class="l2o-badge"><span class="dot"></span> .NET 10 · OData v2, v3 &amp; v4</div>
+            <h1>Query OData with <span class="l2o-gradient-text">real C#</span>, not strings.</h1>
+            <p class="l2o-lead">
+                Linq2OData generates a strongly-typed client from your service's <code>$metadata</code>
+                and turns LINQ expressions into OData URLs, for whichever protocol version your service speaks.
+            </p>
+            <div class="l2o-cta">
+                <a class="l2o-btn l2o-btn-primary" href="getting-started">
+                    Get started <L2Icon Svg="@Ico.Arrow_right" />
+                </a>
+                <a class="l2o-btn" href="generate-client">
+                    <L2Icon Svg="@Ico.Wand" /> Generate a client
+                </a>
+                <a class="l2o-btn" href="@DocNav.GitHubUrl" target="_blank" rel="noopener">
+                    <L2Icon Svg="@Ico.Brand_github" /> GitHub
+                </a>
+            </div>
+            <div class="l2o-install">
+                <CodeBlock Language="bash" Code="dotnet add package Linq2OData.Core" />
+            </div>
+        </div>
 
-Welcome to your new app.
+        <div class="l2o-hero-code">
+            <CodeBlock Title="Program.cs" Code="@heroCode" />
+            <div class="l2o-arrow"><L2Icon Svg="@Ico.Arrow_down" /> sends</div>
+            <div class="l2o-url"><span>GET</span>Products?$top=10&amp;$expand=Category&amp;$filter=(contains(Name, 'Phone') and (Price gt 500))&amp;$orderby=Price desc</div>
+        </div>
+    </div>
+</section>
+
+<section class="l2o-section">
+    <h2>Why Linq2OData?</h2>
+    <p class="l2o-lead">Everything you'd hand-write against an OData service, checked by the compiler instead.</p>
+
+    <div class="l2o-features">
+        @foreach (var f in features)
+        {
+            <div class="l2o-feature">
+                <span class="l2o-feature-icon"><L2Icon Svg="@f.Icon" /></span>
+                <h3>@f.Title</h3>
+                <p>@f.Text</p>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="l2o-section pt-0">
+    <h2>Three steps to a typed client</h2>
+    <p class="l2o-lead">From a <code>$metadata</code> document to your first query in a few minutes.</p>
+
+    <div class="l2o-steps">
+        <div class="l2o-step">
+            <div class="l2o-step-text">
+                <h3>Install</h3>
+                <p>Add the core runtime. Add the generator too if you want to generate in code or in a build step.</p>
+            </div>
+            <CodeBlock Language="bash" Code="@installCode" />
+        </div>
+        <div class="l2o-step">
+            <div class="l2o-step-text">
+                <h3>Generate</h3>
+                <p>Upload your <code>$metadata</code> to the <a href="generate-client">web generator</a>, or call <code>ClientGenerator</code> yourself.</p>
+            </div>
+            <CodeBlock Code="@generateCode" />
+        </div>
+        <div class="l2o-step">
+            <div class="l2o-step-text">
+                <h3>Query</h3>
+                <p>Point the generated client at your service and write LINQ.</p>
+            </div>
+            <CodeBlock Code="@queryCode" />
+        </div>
+    </div>
+</section>
+
+<section class="l2o-section pt-0">
+    <div class="l2o-banner">
+        <div>
+            <h2>Have a $metadata file handy?</h2>
+            <p>Generate a ready-to-use client in your browser. Nothing is uploaded anywhere.</p>
+        </div>
+        <a class="l2o-btn" href="generate-client">
+            <L2Icon Svg="@Ico.Wand" /> Open the generator
+        </a>
+    </div>
+</section>
+
+<footer class="l2o-footer">
+    <span>Linq2OData is under active development: APIs may still change.</span>
+    <span>
+        <a href="@DocNav.GitHubUrl" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="@DocNav.NuGetUrl" target="_blank" rel="noopener">NuGet</a> ·
+        <a href="@(DocNav.GitHubUrl + "/issues")" target="_blank" rel="noopener">Issues</a>
+    </span>
+</footer>
+
+@code {
+    private record Feature(string Icon, string Title, string Text);
+
+    private readonly Feature[] features =
+    [
+        new(Ico.Shield_check, "Type-safe queries",
+            "Filters, ordering and expands are C# expressions. Rename a property and the compiler finds every query that used it."),
+        new(Ico.Wand, "Generated from $metadata",
+            "Entity types, input types, enums and a client with typed query builders, generated from your service's metadata."),
+        new(Ico.Versions, "v2, v3 and v4",
+            "Expand syntax, date formats and response envelopes differ between versions. Linq2OData handles them for you."),
+        new(Ico.Columns, "Smart projections",
+            "Select only the fields you need, including nested navigation properties, and get the $select and $expand built for you."),
+        new(Ico.Filter, "Rich filtering",
+            "Comparisons, logical operators, string functions, navigation paths, dates and enums all translate to $filter."),
+        new(Ico.Pencil, "Create, update & delete",
+            "Generated input types make writes as typed as reads, with keys set through a lambda instead of a string."),
+    ];
+
+    private const string heroCode = """
+        var client = new NorthwindClient(httpClient);
+
+        var phones = await client
+            .Query<Product>()
+            .Filter(p => p.Name.Contains("Phone") && p.Price > 500)
+            .OrderByDescending(p => p.Price)
+            .Top(10)
+            .Expand(p => p.Category)
+            .ExecuteAsync();
+        """;
+
+    private const string installCode = """
+        dotnet add package Linq2OData.Core
+        dotnet add package Linq2OData.Generator
+        """;
+
+    private const string generateCode = """
+        var request = new ClientRequest
+        {
+            Name = "NorthwindClient",
+            Namespace = "MyApp.OData"
+        };
+        request.AddMetadata(metadataXml);
+
+        new ClientGenerator(request)
+            .GenerateClient(outputFolder: "./Generated");
+        """;
+
+    private const string queryCode = """
+        var client = new NorthwindClient(new HttpClient
+        {
+            BaseAddress = new Uri("https://my.api/odata/")
+        });
+
+        var products = await client
+            .Query<Product>()
+            .Filter(p => p.InStock)
+            .ExecuteAsync();
+        """;
+}

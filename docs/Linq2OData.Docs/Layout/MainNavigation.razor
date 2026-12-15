@@ -1,37 +1,53 @@
-﻿
-﻿<Navbar Background="NavbarBackground.Dark" Direction="NavbarDirection.Vertical">
+﻿@inject IJSRuntime JS
 
-   @*  <a href="https://github.com/linq2graphql/linq2graphql.client" class="navbar-brand navbar-brand-autodark">
-        <img src="img/logo.svg" alt="Linq2GraphQL" class="navbar-brand-image me-2">
-        <h2 class="text-secondary">
-            Linq2GraphQL
-        </h2>
-    </a> *@
+<aside class="l2o-sidebar @(Open ? "open" : "")">
+    <a class="l2o-brand" href="">
+        <img src="img/logo.svg" alt="" />
+        <span>
+            Linq2OData
+            <small>Type-safe LINQ for OData</small>
+        </span>
+    </a>
 
-    <NavbarMenu>
-        <NavbarMenuItem Href="" Text="Home">
-            <MenuItemIcon>
-                <Icon class="icon" IconType="@Icons.Home" />
-            </MenuItemIcon>
-        </NavbarMenuItem>
+    <nav class="l2o-nav">
+        <div class="l2o-nav-heading">Get started</div>
+        <NavLink href="" Match="NavLinkMatch.All">
+            <L2Icon Svg="@Ico.Home" /> Introduction
+        </NavLink>
+        <NavLink href="getting-started">
+            <L2Icon Svg="@Ico.Rocket" /> Getting started
+        </NavLink>
 
-        <NavbarMenuItem Href="generate-client" Text="Generate Client">
-            <MenuItemIcon>
-                <Icon class="icon" IconType="@Icons.Adjustments_code" />
-            </MenuItemIcon>
-        </NavbarMenuItem>
+        <div class="l2o-nav-heading">Guides</div>
+        <NavLink href="querying">
+            <L2Icon Svg="@Ico.Filter" /> Querying
+        </NavLink>
+        <NavLink href="projections">
+            <L2Icon Svg="@Ico.Columns" /> Projections
+        </NavLink>
+        <NavLink href="crud">
+            <L2Icon Svg="@Ico.Pencil" /> Create, update &amp; delete
+        </NavLink>
+        <NavLink href="odata-versions">
+            <L2Icon Svg="@Ico.Versions" /> OData versions
+        </NavLink>
 
-    @*     <NavbarMenuItem Text="Samples">
-            <MenuItemIcon>
-                <Icon class="icon" IconType="@Icons.Eye_exclamation" />
-            </MenuItemIcon>
+        <div class="l2o-nav-heading">Tools</div>
+        <NavLink href="generate-client">
+            <L2Icon Svg="@Ico.Wand" /> Client generator
+        </NavLink>
+    </nav>
 
-            <SubMenu>
-                <NavbarMenuItem Href="samples/queries" Text="Queries" />
-                <NavbarMenuItem Href="samples/interfaces" Text="Interfaces" />
-            </SubMenu>
-
-        </NavbarMenuItem> *@
-
-    </NavbarMenu>
-</Navbar>
+    <div class="l2o-sidebar-footer">
+        <a class="l2o-icon-btn" href="@DocNav.GitHubUrl" target="_blank" rel="noopener" title="GitHub">
+            <L2Icon Svg="@Ico.Brand_github" />
+        </a>
+        <a class="l2o-icon-btn" href="@DocNav.NuGetUrl" target="_blank" rel="noopener" title="NuGet">
+            <L2Icon Svg="@Ico.Package" />
+        </a>
+        <button type="button" class="l2o-icon-btn" @onclick="ToggleThemeAsync" title="Toggle dark mode">
+            <L2Icon Svg="@(dark ? Ico.Sun : Ico.Moon)" />
+        </button>
+        <span class="l2o-version">Preview</span>
+    </div>
+</aside>

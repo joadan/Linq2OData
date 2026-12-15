@@ -1,0 +1,135 @@
+@page "/querying"
+
+<PageTitle>Querying · Linq2OData</PageTitle>
+
+<article class="l2o-doc">
+    <div class="l2o-eyebrow">Guides</div>
+    <h1>Querying</h1>
+    <p class="l2o-lead">
+        <code>Query&lt;T&gt;()</code> starts a query on an entity set. Chain filters, expands, ordering and paging, then call
+        <code>ExecuteAsync()</code>. Each call maps onto one OData system query option.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table border rounded">
+            <thead>
+                <tr><th>Method</th><th>Query option</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>.Filter(p =&gt; …)</code></td><td><code>$filter</code></td></tr>
+                <tr><td><code>.Expand(p =&gt; p.Nav)</code></td><td><code>$expand</code></td></tr>
+                <tr><td><code>.OrderBy(…)</code>, <code>.ThenByDescending(…)</code></td><td><code>$orderby</code></td></tr>
+                <tr><td><code>.Top(n)</code>, <code>.Skip(n)</code></td><td><code>$top</code>, <code>$skip</code></td></tr>
+                <tr><td><code>.Count()</code></td><td><code>$count=true</code> (v4) or <code>$inlinecount=allpages</code> (v2/v3)</td></tr>
+                <tr><td><code>.Select(list =&gt; …)</code></td><td><code>$select</code> + <code>$expand</code>, see <a href="projections">Projections</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Filtering</h2>
+    <p>Write the condition as a normal C# predicate. Operators, string methods and navigation paths are translated for you.</p>
+
+    <h3>Comparisons and logic</h3>
+    <CodeBlock Code="@filterLogic" />
+    <div class="l2o-url"><span>$filter</span>((Price gt 10) and (Price lt 100))</div>
+
+    <h3>Strings</h3>
+    <CodeBlock Code="@filterStrings" />
+    <div class="l2o-url"><span>$filter</span>(startswith(Name, 'Apple') or endswith(Name, 'Pro'))</div>
+
+    <h3>Navigation properties</h3>
+    <p>Follow a single-valued navigation property with a dot, as you would in C#.</p>
+    <CodeBlock Code="@filterNav" />
+    <div class="l2o-url"><span>$filter</span>contains(Category/Name, 'Electro')</div>
+
+    <h3>Dates, enums and captured variables</h3>
+    <p>Local variables and expressions that don't depend on the entity are evaluated first and sent as literals.</p>
+    <CodeBlock Code="@filterDates" />
+
+    <Callout>
+        Need something the expression translator doesn't cover yet? Every option also has a raw-string overload,
+        such as <code>.Filter("Price gt 10")</code> or <code>.Expand("Category")</code>.
+    </Callout>
+
+    <h2>Expanding related data</h2>
+    <p>Each <code>.Expand()</code> adds one navigation path. Chain properties to expand several levels deep.</p>
+    <CodeBlock Code="@expand" />
+    <p>The nested form differs by version and is written for you:</p>
+    <div class="l2o-url"><span>v4</span>$expand=Customer($expand=Address($expand=Country))</div>
+    <div class="l2o-url"><span>v2/v3</span>$expand=Customer/Address/Country</div>
+
+    <h2>Ordering</h2>
+    <p>Start with <code>OrderBy</code> or <code>OrderByDescending</code>, then add tie-breakers with <code>ThenBy</code> and <code>ThenByDescending</code>.</p>
+    <CodeBlock Code="@order" />
+    <div class="l2o-url"><span>$orderby</span>Category/Name,Rating desc,Price</div>
+
+    <h2>Paging and counts</h2>
+    <CodeBlock Code="@paging" />
+    <p>
+        <code>ExecuteAsync()</code> returns just the entities. To also read the total count, the status code or response
+        headers, use <code>ExecuteResponseAsync()</code>.
+    </p>
+
+    <DocPager Current="querying" />
+</article>
+
+@code {
+    private const string filterLogic = """
+        await client.Query<Product>()
+            .Filter(p => p.Price > 10 && p.Price < 100)
+            .ExecuteAsync();
+
+        // != , >= , <= , || and ! work the same way
+        .Filter(p => !p.Discontinued || p.UnitsInStock >= 5)
+        """;
+
+    private const string filterStrings = """
+        .Filter(p => p.Name.StartsWith("Apple") || p.Name.EndsWith("Pro"))
+        .Filter(p => p.Name.Contains("Phone"))
+        .Filter(p => p.Name.ToLower().Trim().Contains("widget"))
+        .Filter(p => p.Name.Length > 5)
+        """;
+
+    private const string filterNav = """
+        .Filter(p => p.Category.Name.Contains("Electro"))
+        """;
+
+    private const string filterDates = """
+        var since = DateTime.UtcNow.AddMonths(-6);
+
+        .Filter(o => o.OrderDate > since)
+        .Filter(o => o.Status == OrderStatus.Shipped)
+        """;
+
+    private const string expand = """
+        await client.Query<Supplier>()
+            .Expand(s => s.Products)              // collection
+            .Expand(s => s.Address)               // single
+            .Expand(s => s.Customer.Address.Country) // nested
+            .Filter(s => s.Country == "USA")
+            .ExecuteAsync();
+        """;
+
+    private const string order = """
+        await client.Query<Product>()
+            .OrderBy(p => p.Category.Name)
+            .ThenByDescending(p => p.Rating)
+            .ThenBy(p => p.Price)
+            .ExecuteAsync();
+        """;
+
+    private const string paging = """
+        const int pageSize = 25;
+        var page = 3;
+
+        var response = await client.Query<Product>()
+            .OrderBy(p => p.Name)
+            .Skip((page - 1) * pageSize)
+            .Top(pageSize)
+            .Count()
+            .ExecuteResponseAsync();
+
+        var products = response.Data;
+        var total = response.Count;
+        """;
+}
