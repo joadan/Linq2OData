@@ -1,0 +1,122 @@
+@page "/getting-started"
+
+<PageTitle>Getting started · Linq2OData</PageTitle>
+
+<article class="l2o-doc">
+    <div class="l2o-eyebrow">Get started</div>
+    <h1>Getting started</h1>
+    <p class="l2o-lead">
+        Install the package, generate a client from your service's <code>$metadata</code>, and run your first typed query.
+    </p>
+
+    <Callout Warning>
+        Linq2OData is under active development. The API can still change between preview releases.
+    </Callout>
+
+    <h2>1. Install the packages</h2>
+    <p>
+        <code>Linq2OData.Core</code> is the runtime your app references.
+        <code>Linq2OData.Generator</code> is only needed if you generate clients from code; the
+        <a href="generate-client">web generator</a> does the same thing in your browser.
+    </p>
+    <CodeBlock Language="bash" Title="Terminal" Code="@install" />
+
+    <h2>2. Generate a client</h2>
+    <p>The generator reads your service's <code>$metadata</code> and writes C# files for it. Pick whichever way suits you.</p>
+
+    <h3>Option A: in the browser</h3>
+    <p>
+        Open the <a href="generate-client">client generator</a>, upload one or more <code>$metadata</code> XML files,
+        set the client name and namespace, and download a ZIP. It runs entirely in your browser: your metadata is never uploaded.
+    </p>
+
+    <h3>Option B: from code</h3>
+    <p>Useful in a build script or a small console tool that keeps the client in sync with the service.</p>
+    <CodeBlock Title="Generate.cs" Code="@generate" />
+
+    <h3>What gets generated</h3>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table border rounded">
+            <thead>
+                <tr><th>Output</th><th>What it is</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>MyODataClient.cs</code></td><td>The client, with <code>Query</code>, <code>Get</code>, <code>Create</code>, <code>Update</code> and <code>Delete</code> builders.</td></tr>
+                <tr><td><code>Types/</code></td><td>One class per entity and complex type: the models you read.</td></tr>
+                <tr><td><code>Inputs/</code></td><td>An <code>…Input</code> class per entity type, used for create and update.</td></tr>
+                <tr><td>Enums</td><td>Every enum type in the metadata.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>3. Run your first query</h2>
+    <p>Give the generated client an <code>HttpClient</code> whose base address is the service root, then query it.</p>
+    <CodeBlock Title="Program.cs" Code="@firstQuery" />
+    <div class="l2o-url"><span>GET</span>Products?$top=20&amp;$filter=((Price gt 100) and InStock)&amp;$orderby=Name</div>
+
+    <Callout>
+        Authentication, retries and logging are plain <code>HttpClient</code> concerns. Configure them with a
+        <code>DelegatingHandler</code> or <code>IHttpClientFactory</code> like you would for any other API.
+    </Callout>
+
+    <h2>Using dependency injection</h2>
+    <p>The generated client only needs an <code>HttpClient</code>, so a typed client registration works out of the box.</p>
+    <CodeBlock Title="Program.cs" Code="@di" />
+
+    <DocPager Current="getting-started" />
+</article>
+
+@code {
+    private const string install = """
+        dotnet add package Linq2OData.Core
+        dotnet add package Linq2OData.Generator   # optional
+        """;
+
+    private const string generate = """
+        using Linq2OData.Generator;
+        using Linq2OData.Generator.Models;
+
+        var http = new HttpClient();
+        var metadataXml = await http.GetStringAsync("https://my.api/odata/$metadata");
+
+        var request = new ClientRequest
+        {
+            Name = "MyODataClient",
+            Namespace = "MyApp.OData"
+        };
+        request.AddMetadata(metadataXml);
+
+        var generator = new ClientGenerator(request);
+        generator.GenerateClient(outputFolder: "./Generated");
+        """;
+
+    private const string firstQuery = """
+        var http = new HttpClient
+        {
+            BaseAddress = new Uri("https://my.api/odata/")
+        };
+        var client = new MyODataClient(http);
+
+        var products = await client
+            .Query<Product>()
+            .Filter(p => p.Price > 100 && p.InStock)
+            .OrderBy(p => p.Name)
+            .Top(20)
+            .ExecuteAsync();
+
+        foreach (var product in products ?? [])
+        {
+            Console.WriteLine($"{product.Name}: {product.Price:C}");
+        }
+        """;
+
+    private const string di = """
+        builder.Services.AddHttpClient<MyODataClient>(http =>
+        {
+            http.BaseAddress = new Uri("https://my.api/odata/");
+        });
+
+        // Later, anywhere:
+        public class ProductService(MyODataClient client) { /* ... */ }
+        """;
+}

@@ -1,0 +1,22 @@
+@* Previous / next links at the bottom of a guide page, driven by DocNav.Pages. *@
+@{
+    var index = DocNav.Pages.FindIndex(p => p.Href == Current);
+    var prev = index > 0 ? DocNav.Pages[index - 1] : null;
+    var next = index >= 0 && index < DocNav.Pages.Count - 1 ? DocNav.Pages[index + 1] : null;
+}
+
+<nav class="l2o-pager">
+    @if (prev is not null)
+    {
+        <a href="@prev.Href"><small>← Previous</small><strong>@prev.Title</strong></a>
+    }
+    @if (next is not null)
+    {
+        <a class="next" href="@next.Href"><small>Next →</small><strong>@next.Title</strong></a>
+    }
+</nav>
+
+@code {
+    /// <summary>The Href of the page this pager sits on, as listed in DocNav.Pages.</summary>
+    [Parameter, EditorRequired] public string Current { get; set; } = "";
+}

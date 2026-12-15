@@ -1,16 +1,57 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <ModalContainer />
 <ToastContainer />
 <OffcanvasContainer />
 
+<header class="l2o-topbar">
+    <button type="button" class="l2o-icon-btn" @onclick="ToggleMenu" aria-label="Open menu">
+        <L2Icon Svg="@Ico.Menu_2" />
+    </button>
+    <a class="l2o-brand" href="">
+        <img src="img/logo.svg" alt="" />
+        Linq2OData
+    </a>
+</header>
 
-<div class="page">
-    <MainNavigation />
+<div class="l2o-backdrop @(menuOpen ? "open" : "")" @onclick="CloseMenu"></div>
 
-    <div class="page-wrapper">
-        <div class="container-fluid mt-2">
-            @Body
-        </div>
-    </div>
-</div>
+<MainNavigation Open="menuOpen" />
+
+<main class="l2o-main">
+    @Body
+</main>
+
+@code {
+    private bool menuOpen;
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void ToggleMenu() => menuOpen = !menuOpen;
+
+    private void CloseMenu() => menuOpen = false;
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        menuOpen = false;
+        StateHasChanged();
+        try
+        {
+            await JS.InvokeVoidAsync("l2o.scrollTop");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

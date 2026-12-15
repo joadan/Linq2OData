@@ -1,0 +1,66 @@
+@inject IJSRuntime JS
+
+<div class="l2o-code @(string.IsNullOrEmpty(Title) ? "l2o-code-bare" : "")" @ref="element">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="l2o-code-head">
+            <span>@Title</span>
+            <button type="button" class="l2o-code-copy" @onclick="CopyAsync" title="Copy to clipboard">
+                <L2Icon Svg="@(copied ? Ico.Check : Ico.Copy)" />
+                @(copied ? "Copied" : "Copy")
+            </button>
+        </div>
+    }
+    else
+    {
+        <button type="button" class="l2o-code-copy" @onclick="CopyAsync" title="Copy to clipboard">
+            <L2Icon Svg="@(copied ? Ico.Check : Ico.Copy)" />
+        </button>
+    }
+    @* highlight.js rewrites the <code> contents, so key the element on the code to have
+       Blazor build a fresh one (instead of patching the rewritten DOM) when it changes. *@
+    <pre @key="Trimmed"><code class="language-@Language">@Trimmed</code></pre>
+</div>
+
+@code {
+    /// <summary>The source code to show. Leading/trailing blank lines are removed.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+
+    /// <summary>highlight.js language name, e.g. csharp, bash, xml, http.</summary>
+    [Parameter] public string Language { get; set; } = "csharp";
+
+    /// <summary>Optional caption, typically a file name. Shown in a header bar.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private ElementReference element;
+    private bool copied;
+    private string? highlighted;
+
+    private string Trimmed => Code.Replace("\r\n", "\n").Trim('\n');
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Re-highlight only when the code changes; Blazor replaces the text node then.
+        if (highlighted != Trimmed)
+        {
+            highlighted = Trimmed;
+            await JS.InvokeVoidAsync("l2o.highlight", element);
+        }
+    }
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("l2o.copy", Trimmed);
+            copied = true;
+            StateHasChanged();
+            await Task.Delay(1500);
+            copied = false;
+        }
+        catch (JSException)
+        {
+            // Clipboard can be unavailable (e.g. insecure context); nothing useful to do.
+        }
+    }
+}

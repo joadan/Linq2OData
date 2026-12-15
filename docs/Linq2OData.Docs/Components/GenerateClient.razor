@@ -1,35 +1,40 @@
-﻿@page "/generate-client"
+@page "/generate-client"
 @using Linq2OData.Core.Metadata
 
 
-<h3>Generate OData Client</h3>
+<PageTitle>Client generator · Linq2OData</PageTitle>
+
+<div class="l2o-doc l2o-doc-wide">
+<div class="l2o-eyebrow">Tools</div>
+<h1>Client generator</h1>
+<p class="l2o-lead">
+    Upload one or more <code>$metadata</code> files and download a ready-to-use C# client.
+    Generation runs in your browser: your metadata never leaves this page.
+</p>
 
 <Dimmer Active=isLoading>
 
-    @*     <ItemSelect Items="demoOptions" @bind-SelectedValue="options" SelectedTextExpression="e => e.ClientName">
-        <ListTemplate>
-            @context.ClientName
-        </ListTemplate>
-    </ItemSelect> *@
-
-    <Card class="mt-3">
+    <Card>
         <CardBody>
-            <DataGrid>
-                <DataGridItem Title="Name">
-                    <InputText class="form-control" @bind-Value="request.Name" />
-                </DataGridItem>
-                <DataGridItem Title="Namespace">
-                    <InputText class="form-control" @bind-Value="request.Namespace" />
-                </DataGridItem>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Client class name</label>
+                    <InputText class="form-control" @bind-Value="request.Name" placeholder="MyODataClient" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Namespace</label>
+                    <InputText class="form-control" @bind-Value="request.Namespace" placeholder="MyApp.OData" />
+                </div>
+            </div>
 
+            <label class="l2o-dropzone mt-3">
+                <L2Icon Svg="@Ico.Upload" />
+                <strong>Drop $metadata XML files here, or click to browse</strong>
+                <span class="small">One file per service. Add several to combine them into one client.</span>
+                <InputFile OnChange="LoadFilesAsync" multiple accept=".xml" />
+            </label>
 
-            </DataGrid>
-
-
-            <InputFile class="mt-3 form-control" OnChange="LoadFilesAsync" multiple accept=".xml" />
-
-
-            <div class="mt-3 mb-3" />
+            <div class="mt-3" />
 
             @if (request.Metadata?.Any() == true)
             {
@@ -161,15 +166,19 @@
 
 
 
-            <Button class="mt-3" BackgroundColor="TablerColor.Primary" OnClick="GenerateClientJson">
-                Generate
-            </Button>
-
-            <Button class="mt-3 ms-3" BackgroundColor="TablerColor.Danger" OnClick="Refresh">
-                Refresh
-            </Button>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <Button BackgroundColor="TablerColor.Primary" OnClick="GenerateClientJson" Disabled="@(request.Metadata?.Any() != true)">
+                    <L2Icon Svg="@Ico.Download" /> Generate &amp; download ZIP
+                </Button>
+                @if (request.Metadata?.Any() == true)
+                {
+                    <Button OnClick="Refresh">
+                        <L2Icon Svg="@Ico.Refresh" /> Start over
+                    </Button>
+                }
+            </div>
         </CardBody>
     </Card>
 
 </Dimmer>
-
+</div>

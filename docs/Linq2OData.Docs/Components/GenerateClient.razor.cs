@@ -47,7 +47,7 @@ namespace Linq2OData.Docs.Components
                     await toastService.AddToastAsync(new()
                     {
                         Title = "File Too Large",
-                        Message = $"{file.Name} exceeds the [10] MB size limit and will be skipped.",
+                        Message = $"{file.Name} exceeds the 30 MB size limit and will be skipped.",
                         SubTitle = "Please upload a smaller file."
 
                     });

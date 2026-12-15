@@ -1,0 +1,62 @@
+@page "/odata-versions"
+
+<PageTitle>OData versions · Linq2OData</PageTitle>
+
+<article class="l2o-doc">
+    <div class="l2o-eyebrow">Guides</div>
+    <h1>OData versions</h1>
+    <p class="l2o-lead">
+        The same C# works against OData v2, v3 and v4 services. The generator reads the version from
+        <code>$metadata</code> and the client adapts URLs and payloads to match.
+    </p>
+
+    <h2>What changes between versions</h2>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table border rounded">
+            <thead>
+                <tr><th>Feature</th><th>v2 / v3</th><th>v4</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Nested expand</td><td><code>Customer/Address</code></td><td><code>Customer($expand=Address)</code></td></tr>
+                <tr><td>Total count</td><td><code>$inlinecount=allpages</code></td><td><code>$count=true</code></td></tr>
+                <tr><td>Date format</td><td><code>/Date(1234567890000)/</code></td><td>ISO 8601</td></tr>
+                <tr><td>Collections in responses</td><td>Wrapped in <code>"results"</code></td><td>Plain arrays</td></tr>
+                <tr><td>Time values</td><td><code>Edm.Time</code> → <code>TimeSpan</code></td><td><code>Edm.TimeOfDay</code>, <code>Edm.Duration</code></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>You never write any of these by hand. They're listed here so the URLs in your logs make sense.</p>
+
+    <h2>Choosing the version</h2>
+    <p>
+        Generated clients pick the version from the metadata, so there's nothing to configure. If you use
+        <code>ODataClient</code> directly, without generation, pass the version yourself:
+    </p>
+    <CodeBlock Code="@manual" />
+
+    <h2>Customising JSON</h2>
+    <p>The underlying <code>ODataClient</code> exposes its <code>System.Text.Json</code> options.</p>
+    <CodeBlock Code="@json" />
+
+    <DocPager Current="odata-versions" />
+</article>
+
+@code {
+    private const string manual = """
+        [ODataEntitySet("Products")]
+        public class Product : IODataEntitySet
+        {
+            public int ID { get; set; }
+            public string Name { get; set; } = "";
+            public decimal Price { get; set; }
+            public string _Key => $"ID={ID}";
+        }
+
+        var odata = new ODataClient(httpClient, ODataVersion.V2);
+        """;
+
+    private const string json = """
+        var client = new MyODataClient(httpClient);
+        client.ODataClient.JsonOptions.PropertyNameCaseInsensitive = true;
+        """;
+}

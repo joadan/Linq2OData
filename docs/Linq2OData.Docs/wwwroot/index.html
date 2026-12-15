@@ -4,26 +4,46 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Linq2OData.Docs</title>
+    <title>Linq2OData – type-safe LINQ for OData</title>
+    <meta name="description" content="Linq2OData is a type-safe .NET library for querying OData v2, v3 and v4 services with LINQ, with a client generator for your $metadata." />
+    <meta name="theme-color" content="#4338ca" />
     <base href="/" />
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preload" id="webassembly" />
 
+    <script>
+        (function () {
+            var t = localStorage.getItem('l2o-theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
     <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.4.0/dist/css/tabler.min.css">
     <link rel="stylesheet" href="_content/TabBlazor/css/tabblazor.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
 
     <link rel="stylesheet" href="css/app.css" />
-    <!-- If you add any scoped CSS files, uncomment the following to load them
-    <link href="Linq2OData.Docs.styles.css" rel="stylesheet" /> -->
     <script type="importmap"></script>
 </head>
 
 <body>
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+        <div class="l2o-boot">
+            <img src="img/logo.svg" width="56" height="56" alt="" />
+            <div class="l2o-boot-name">Linq2OData</div>
+            <svg class="loading-progress">
+                <circle r="40%" cx="50%" cy="50%" />
+                <circle r="40%" cx="50%" cy="50%" />
+            </svg>
+            <div class="loading-progress-text"></div>
+        </div>
     </div>
 
     <div id="blazor-error-ui">
@@ -32,6 +52,28 @@
         <span class="dismiss">🗙</span>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        window.l2o = {
+            highlight: function (el) {
+                if (!window.hljs || !el) return;
+                el.querySelectorAll('code[class*="language-"]:not(.hljs)').forEach(function (c) { hljs.highlightElement(c); });
+            },
+            copy: function (text) {
+                return navigator.clipboard.writeText(text);
+            },
+            getTheme: function () {
+                return document.documentElement.getAttribute('data-bs-theme') || 'light';
+            },
+            setTheme: function (t) {
+                document.documentElement.setAttribute('data-bs-theme', t);
+                localStorage.setItem('l2o-theme', t);
+            },
+            scrollTop: function () {
+                window.scrollTo(0, 0);
+            }
+        };
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
     <script src="_content/TabBlazor/js/tabblazor.js"></script>
 </body>
