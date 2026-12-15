@@ -292,7 +292,7 @@ namespace Linq2OData.Core
                 }
                 else
                 {
-                    queryParameters.Add($"inlinecount=allpages");
+                    queryParameters.Add("$inlinecount=allpages");
                 }
             }
 
