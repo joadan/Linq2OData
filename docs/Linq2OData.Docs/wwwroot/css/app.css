@@ -39,6 +39,10 @@ a { text-decoration: none; }
 
 code, pre, kbd { font-variant-ligatures: none; }
 
+/* FocusOnNavigate (App.razor) focuses the page's h1 after each navigation for screen
+   readers; it isn't an interactive control, so don't draw a focus ring around it. */
+h1:focus { outline: none; }
+
 /* ---------- Boot screen ---------- */
 
 .l2o-boot {
