@@ -18,7 +18,7 @@ docs/                     # Markdown documentation for specific features
 
 ## Tech Stack
 
-- **Language:** C# on .NET 10
+- **Language:** C# on .NET 10 and .NET 11 (libraries and tests multi-target `net10.0;net11.0`)
 - **Test framework:** xUnit
 - **Build system:** `dotnet` CLI with `Linq2OData.slnx` solution file
 - **Nullable reference types and implicit usings** are enabled across all projects
